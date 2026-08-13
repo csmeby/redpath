@@ -45,7 +45,7 @@ RedPath is a multi tenant system. Every customer ("tenant") gets its own API key
 
 ## Components
 
-### `agent/` — endpoint collector (Go)
+### `agent/` - endpoint collector (Go)
 
 A single binary that runs on each monitored Windows host. On a configurable interval (default every 3 hours) it:
 
@@ -84,20 +84,20 @@ cd agent
 go build -o redpath-agent.exe .
 ```
 
-### `server/` — API and attack graph engine (Python / FastAPI)
+### `server/` - API and attack graph engine (Python / FastAPI)
 
 The brain of the system. Key modules:
 
-- `main.py` — all FastAPI routes: tenant/auth endpoints, the agent ingestion endpoint, and the dashboard facing attack path / graph / stats endpoints.
-- `database.py` — SQLAlchemy models (tenants, users, machines, credentials, services, registry findings, firewall state, and every other discovery data type, all scoped by `tenant_id`).
-- `auth.py` — API key auth for agents (`X-API-Key` header) and a minimal stdlib only HS256 JWT implementation for dashboard users. Passwords are hashed with PBKDF2-SHA256.
-- `graph.py` — builds a `networkx.DiGraph` out of everything in the database (machines, users, vulnerabilities, credentials, persistence items) and runs Dijkstra to rank the cheapest attack paths from any machine to high value targets. Also computes choke points (nodes whose removal breaks the most paths) and supports "what if" removal simulation.
-- `correlation.py` — a correlation engine that derives lateral movement edges a single data source could never see on its own, for example "credential found on Host A, that account has an active session on Host B, and A can reach B over the network" becomes a derived `lateral_move_via_credential` edge.
-- `exploitability.py` — scores each relationship type in the graph with a status (`exploitable` / `conditional` / `not_viable`), a list of preconditions, and a base cost used for path ranking.
-- `narrative.py` — turns a raw path of graph nodes/edges into a human readable attack narrative.
-- `primitives.py` — shared graph/attack primitive definitions used across the above modules.
-- `schemas.py` — Pydantic request/response models.
-- `fake_data.py` — seeds the database with a synthetic environment for local development and demos, useful when you don't have live agents reporting in yet.
+- `main.py` - all FastAPI routes: tenant/auth endpoints, the agent ingestion endpoint, and the dashboard facing attack path / graph / stats endpoints.
+- `database.py` - SQLAlchemy models (tenants, users, machines, credentials, services, registry findings, firewall state, and every other discovery data type, all scoped by `tenant_id`).
+- `auth.py` - API key auth for agents (`X-API-Key` header) and a minimal stdlib only HS256 JWT implementation for dashboard users. Passwords are hashed with PBKDF2-SHA256.
+- `graph.py` - builds a `networkx.DiGraph` out of everything in the database (machines, users, vulnerabilities, credentials, persistence items) and runs Dijkstra to rank the cheapest attack paths from any machine to high value targets. Also computes choke points (nodes whose removal breaks the most paths) and supports "what if" removal simulation.
+- `correlation.py` - a correlation engine that derives lateral movement edges a single data source could never see on its own, for example "credential found on Host A, that account has an active session on Host B, and A can reach B over the network" becomes a derived `lateral_move_via_credential` edge.
+- `exploitability.py` - scores each relationship type in the graph with a status (`exploitable` / `conditional` / `not_viable`), a list of preconditions, and a base cost used for path ranking.
+- `narrative.py` - turns a raw path of graph nodes/edges into a human readable attack narrative.
+- `primitives.py` - shared graph/attack primitive definitions used across the above modules.
+- `schemas.py` - Pydantic request/response models.
+- `fake_data.py` - seeds the database with a synthetic environment for local development and demos, useful when you don't have live agents reporting in yet.
 
 Run the server:
 
@@ -111,7 +111,7 @@ uvicorn main:app --reload --port 8000
 
 The database (`redpath.db`) is created automatically on first run via `database.init_db()`. It is intentionally not committed to source control, since it holds live or simulated tenant data rather than schema.
 
-### `admin/` — internal admin console (FastAPI + server rendered HTML)
+### `admin/` - internal admin console (FastAPI + server rendered HTML)
 
 A separate, small FastAPI app used to provision and manage tenants: creating new customer accounts, generating their API key, activating/deactivating them, and viewing basic usage stats (endpoint count, user count) across every tenant. It reuses the same SQLAlchemy models as `server/` and writes into the same `redpath.db`.
 
@@ -126,16 +126,16 @@ python admin_server.py
 
 The admin console listens on port 8001 by default and expects `server/redpath.db` to already exist (run the main server first).
 
-### `dashboard/` — customer facing desktop app (React + TypeScript + Electron)
+### `dashboard/` - customer facing desktop app (React + TypeScript + Electron)
 
 The UI analysts actually use day to day. Built with React 19, TypeScript, and Vite, and packaged as a cross platform desktop app with Electron.
 
-- `src/pages/DashboardPage.tsx` — top level stats: machine count, users, credentials exposed, attack path counts by severity.
-- `src/pages/AttackPathsPage.tsx` — ranked list of the cheapest attack paths into your environment, with the ability to simulate removing a node or fixing a vulnerability and see the risk reduction.
-- `src/pages/GraphPage.tsx` — interactive Cytoscape.js graph visualization of machines, users, vulnerabilities, credentials, and the edges connecting them.
-- `src/pages/AssetsPage.tsx` — per machine inventory and detail view (admins, shares, services, firewall status, AV, and more).
-- `src/pages/LoginPage.tsx` — JWT based login against the server's `/api/auth/login` endpoint.
-- `src/api.ts` — typed API client wrapping every server endpoint.
+- `src/pages/DashboardPage.tsx` - top level stats: machine count, users, credentials exposed, attack path counts by severity.
+- `src/pages/AttackPathsPage.tsx` - ranked list of the cheapest attack paths into your environment, with the ability to simulate removing a node or fixing a vulnerability and see the risk reduction.
+- `src/pages/GraphPage.tsx` - interactive Cytoscape.js graph visualization of machines, users, vulnerabilities, credentials, and the edges connecting them.
+- `src/pages/AssetsPage.tsx` - per machine inventory and detail view (admins, shares, services, firewall status, AV, and more).
+- `src/pages/LoginPage.tsx` - JWT based login against the server's `/api/auth/login` endpoint.
+- `src/api.ts` - typed API client wrapping every server endpoint.
 
 Run in development mode:
 
@@ -157,13 +157,13 @@ Build a distributable desktop package:
 npm run dist
 ```
 
-### `deploy/` — agent installer scripts
+### `deploy/` - agent installer scripts
 
 Scripts used to package and deploy the compiled agent binary onto target machines:
 
-- `installer.ps1` — PowerShell installer that drops the agent binary and config onto a host and registers it as a scheduled task / service.
-- `installer.nsi` — NSIS script for building a Windows installer package.
-- `installer.go` — Go based installer helper.
+- `installer.ps1` - PowerShell installer that drops the agent binary and config onto a host and registers it as a scheduled task / service.
+- `installer.nsi` - NSIS script for building a Windows installer package.
+- `installer.go` - Go based installer helper.
 
 These are source scripts only. Any compiled installer output (`.exe`, `.msi`) is intentionally not committed, since it is a build artifact that can always be regenerated from these scripts plus the current agent binary, and shipping compiled binaries in source control is both bloated and a poor security practice.
 
