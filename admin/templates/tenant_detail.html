@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedPath Admin - {{ tenant.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+        
+        .tenant-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .api-key {
+            background: #f0f0f0;
+            padding: 10px;
+            font-family: monospace;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+        
+        .users-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .badge-inactive {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .badge-admin {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .badge-viewer {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-content input, .modal-content select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <a href="/dashboard" class="back-link">← Back</a>
+            <h1 style="display: inline-block;">{{ tenant.name }}</h1>
+        </div>
+        <a href="/logout" class="logout-btn" style="color: white; text-decoration: none;">Logout</a>
+    </div>
+    
+    <div class="container">
+        <div class="tenant-info">
+            <h2>Tenant Information</h2>
+            <p><strong>Slug:</strong> {{ tenant.slug }}</p>
+            <p><strong>Status:</strong> <span class="badge {% if tenant.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                {% if tenant.is_active %}Active{% else %}Inactive{% endif %}
+            </span></p>
+            <p><strong>API Key:</strong></p>
+            <div class="api-key">{{ tenant.api_key }}</div>
+            <p><strong>User Limit:</strong> {{ tenant.users|length }} / {{ tenant.max_users }}</p>
+            <p><strong>Created:</strong> {{ tenant.created_at.strftime('%Y-%m-%d %H:%M') if tenant.created_at else 'N/A' }}</p>
+            {% if tenant.notes %}
+            <p><strong>Notes:</strong> {{ tenant.notes }}</p>
+            {% endif %}
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-primary" onclick="showAddUserModal()">+ Add User</button>
+        </div>
+        
+        <div class="users-table">
+            <h3 style="padding: 20px 20px 0 20px;">Users</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Display Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.display_name or '-' }}</td>
+                        <td><span class="badge {% if user.role == 'admin' %}badge-admin{% else %}badge-viewer{% endif %}">{{ user.role }}</span></td>
+                        <td><span class="badge {% if user.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                            {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                        </span></td>
+                        <td>{{ user.last_login.strftime('%Y-%m-%d') if user.last_login else 'Never' }}</td>
+                        <td>
+                            <button class="btn" style="padding: 5px 10px; font-size: 12px;" onclick="toggleUserStatus({{ user.id }}, {{ 'true' if user.is_active else 'false' }})">
+                                {% if user.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <h2>Add User to {{ tenant.name }}</h2>
+            <form id="addUserForm">
+                <input type="email" id="userEmail" placeholder="Email" required>
+                <input type="text" id="userName" placeholder="Display Name (optional)">
+                <select id="userRole">
+                    <option value="viewer">Viewer</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <div class="modal-buttons" style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn" onclick="closeAddUserModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function showAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'flex';
+        }
+        
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'none';
+        }
+        
+        document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                email: document.getElementById('userEmail').value,
+                display_name: document.getElementById('userName').value,
+                role: document.getElementById('userRole').value
+            };
+            
+            const response = await fetch(`/api/tenants/{{ tenant.id }}/users`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                const error = await response.json();
+                alert(`Error: ${error.detail}`);
+            }
+        });
+        
+        async function toggleUserStatus(userId, isActive) {
+            const action = isActive ? 'deactivate' : 'activate';
+            if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+            
+            const response = await fetch(`/api/users/${userId}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({is_active: !isActive})
+            });
+            
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Error updating user status');
+            }
+        }
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('addUserModal');
+            if (event.target === modal) {
+                closeAddUserModal();
+            }
+        }
+    </script>
+</body>
+</html>

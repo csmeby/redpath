@@ -1,0 +1,56 @@
+{
+  "name": "redpath-dashboard",
+  "version": "1.0.0",
+  "description": "RedPath — Continuous Red Team Simulation Dashboard",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "start": "electron .",
+    "electron-dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "dist": "electron-builder"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cytoscape": "^3.33.1",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/cytoscape": "^3.21.9",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.4",
+    "concurrently": "^9.0.0",
+    "electron": "^40.8.0",
+    "electron-builder": "^26.8.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "wait-on": "^8.0.0"
+  },
+  "build": {
+    "appId": "com.redpath.dashboard",
+    "productName": "RedPath",
+    "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist//*",
+    "electron//",
+    "assets/**/",
+    "package.json"
+    ],
+    "mac": {
+      "icon": "src/assets/icon.icns"
+    },
+    "win": {
+      "icon": "src/assets/icon.ico"
+    },
+    "linux": {
+      "icon": "src/assets/icon.png"
+    }
+  }
+}

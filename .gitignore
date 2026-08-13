@@ -1,0 +1,50 @@
+# === Secrets ===
+.env
+*.env
+!.env.example
+admin/.env
+
+# === Databases (contain live/simulated tenant data, not schema) ===
+*.db
+*.sqlite
+*.sqlite3
+
+# === Compiled agent binary / installer outputs ===
+agent/redpath-agent.exe
+agent/*.exe
+deploy/build/
+deploy/*.exe
+deploy/*.msi
+*.exe
+*.msi
+
+# === Agent runtime config (contains a live API key once enrolled) ===
+agent/config.json
+!agent/config.example.json
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+server/venv/
+admin/venv/
+
+# === Node / Vite / Electron ===
+node_modules/
+dist/
+release/
+dashboard/dist/
+dashboard/release/
+.vite/
+
+# === OS / editor cruft ===
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# === Logs ===
+*.log
